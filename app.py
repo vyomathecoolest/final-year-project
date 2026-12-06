@@ -1,9 +1,10 @@
 """Chest X-ray research demo (Flask). Image-only EfficientNet-B0 trained on NIH ChestX-ray14.
 Research prototype only: not a medical device, not for diagnosis."""
-import base64, io, os, sys
+import base64, gc, io, os, sys
 import numpy as np
 import cv2
 import torch, torch.nn as nn
+torch.set_num_threads(1)
 import torchvision.models as models
 import torchvision.transforms as T
 from PIL import Image
@@ -72,21 +73,27 @@ def jet(v):                                    # v in [0,1] -> RGB, no matplotli
     return (np.stack([r, g, b], -1) * 255).astype(np.uint8)
 
 def gradcams(x, base):
-    """Grad-CAM for every disease on the last convolutional block."""
+    """Memory-efficient Grad-CAM for every disease on the last convolutional block."""
     store = {}
     layer = model.backbone.features[-1]
     h = layer.register_forward_hook(lambda m, i, o: store.__setitem__('a', o))
     logits = model(x); h.remove()
     probs = torch.sigmoid(logits)[0].detach().numpy()
-    acts = store['a']; out = []
+    acts = store['a']
+    acts_detached = acts.detach()
+    base_rgb = base.convert('RGB')
+    out = []
     for k in range(14):
-        g, = torch.autograd.grad(logits[0, k], acts, retain_graph=True)
+        g, = torch.autograd.grad(logits[0, k], acts, retain_graph=(k < 13))
         w = g.mean(dim=(2, 3), keepdim=True)
-        cam = torch.relu((w * acts).sum(1))[0].detach().numpy()
+        cam = torch.relu((w * acts_detached).sum(1))[0].numpy()
         cam = (cam - cam.min()) / (cam.max() - cam.min() + 1e-8)
-        cam = np.array(Image.fromarray((cam * 255).astype(np.uint8)).resize(base.size, Image.BILINEAR)) / 255.0
-        heat = Image.fromarray(jet(cam)); ov = Image.blend(base.convert('RGB'), heat, 0.45)
+        cam = np.array(Image.fromarray((cam * 255).astype(np.uint8)).resize(base.size, BILINEAR)) / 255.0
+        heat = Image.fromarray(jet(cam)); ov = Image.blend(base_rgb, heat, 0.45)
         out.append(png_b64(ov))
+        del g, w, cam, heat, ov
+    del logits, acts, acts_detached
+    gc.collect()
     return probs, out
 
 app = Flask(__name__)
@@ -110,17 +117,19 @@ def predict():
         sev = 0.0
     do_restore = request.form.get('restore') == '1'
     gray = np.array(img.resize((224, 224), BILINEAR))
+    img.close(); del img
     with torch.no_grad():
         clean = torch.sigmoid(model(to_tensor(gray)))[0].numpy()
     proc = degrade(gray, sev)
     if do_restore and sev > 0: proc = restore(proc)
-    base = Image.fromarray(proc).resize((448, 448), BILINEAR).convert('RGB')
+    base = Image.fromarray(proc).convert('RGB')
     with torch.enable_grad():
         probs, cams = gradcams(to_tensor(proc), base)
     rows = [dict(disease=d.replace('_', ' '), p=float(p), clean=float(c), rare=d in RARE, cam=cam)
             for d, p, c, cam in zip(DISEASES, probs, clean, cams)]
     c0, c1 = float(np.std(gray)) / 255.0, float(np.std(proc)) / 255.0      # contrast = spread of pixel brightness (0 to 1)
     plain = png_b64(base)
+    gc.collect()
     return jsonify(rows=rows, plain=plain, severity=sev, restored=bool(do_restore and sev > 0),
                    quality=dict(contrast_original=c0, contrast_now=c1, contrast_ratio=(c1 / c0) if c0 > 1e-6 else None))
 
