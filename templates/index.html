@@ -1,0 +1,179 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thoracic Disease Analysis</title>
+<style>
+:root{--ink:#0e1a26;--mut:#5b6b7a;--paper:#f3f5f8;--panel:#fff;--line:#e1e6ec;--night:#0a1520;--night2:#122130;--accent:#0b7a85;--accent-d:#08636c;--soft:#e7f3f4;--find:#5f84a3;--rare:#b3342b;--ok:#4b7f3a;--amber:#b9801a}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:15px/1.55 "Segoe UI Variable Text","Segoe UI","Helvetica Neue",Arial,system-ui,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{background:var(--night);color:#eef3f7}
+header .wrap{display:flex;align-items:center;gap:16px;padding-top:22px;padding-bottom:22px}
+.mark{flex:none;width:42px;height:42px;border-radius:11px;background:linear-gradient(145deg,#12808b,#0a5560);display:grid;place-items:center}
+header h1{margin:0;font-size:22px;line-height:1.25;font-weight:600;letter-spacing:-.012em}
+header p{margin:2px 0 0;color:#93a8b8;font-size:14px}
+main.wrap{display:grid;grid-template-columns:minmax(320px,470px) minmax(0,1fr);gap:28px;padding-top:28px;align-items:start}
+@media(max-width:900px){main.wrap{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(14,26,38,.05),0 8px 24px -12px rgba(14,26,38,.12);overflow:hidden}
+.viewer{position:relative;background:var(--night);aspect-ratio:1/1;display:grid;place-items:center}
+.viewer img#view{width:100%;height:100%;object-fit:contain;display:block}
+.drop{position:absolute;inset:18px;border:1.5px dashed #34495c;border-radius:10px;display:grid;place-content:center;justify-items:center;text-align:center;color:#8fa4b5;cursor:pointer;padding:20px;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:#4fc0cc;background:rgba(79,192,204,.06)}
+.drop .ic{width:52px;height:52px;border-radius:50%;background:#16293a;display:grid;place-items:center;margin-bottom:14px}
+.drop strong{display:block;color:#eef3f7;font-weight:600;font-size:16px;margin-bottom:2px}
+.drop span{font-size:13.5px}
+.hm{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:8px;background:rgba(10,21,32,.85);color:#eef3f7;border:1px solid #34495c;border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}.hm:hover{border-color:#4fc0cc}.hm .sw{width:30px;height:16px;border-radius:9px;background:#34495c;position:relative;transition:background .15s}.hm .sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .15s}.hm[aria-pressed=true] .sw{background:#1d9aa6}.hm[aria-pressed=true] .sw::after{left:16px}
+.key{display:flex;align-items:center;gap:10px;padding:8px 20px;background:var(--night2);border-top:1px solid #1d3042;color:#9db1c1;font-size:12.5px}.key .grad{flex:1;max-width:160px;height:8px;border-radius:4px;background:linear-gradient(90deg,#1a2a9c,#1fa6d8,#34c26b,#f2d13a,#e5342b)}
+.chg{position:absolute;right:12px;bottom:12px;background:rgba(10,21,32,.85);color:#eef3f7;border:1px solid #34495c;border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chg:hover{border-color:#4fc0cc}
+.cap{margin:0;padding:11px 20px;background:var(--night2);color:#9db1c1;font-size:13.5px;min-height:44px}
+.err{color:var(--rare);margin:12px 20px 0;font-size:14px}.err:empty{display:none}
+.sec{padding:18px 20px;border-top:1px solid var(--line)}
+.sec:first-of-type{border-top:0}
+.sec h3{margin:0 0 3px;font-size:15px;font-weight:600;letter-spacing:-.005em}
+.sec p.d{margin:0 0 12px;color:var(--mut);font-size:13.5px}
+.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gal button{padding:0;border:2px solid transparent;border-radius:9px;background:var(--night);cursor:pointer;aspect-ratio:1/1;overflow:hidden;transition:border-color .15s}
+.gal button img{width:100%;height:100%;object-fit:cover;display:block}
+.gal button:hover{border-color:#9ccfd5}.gal button.on{border-color:var(--accent)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg label{position:relative;text-align:center;font-size:13.5px;padding:9px 4px;cursor:pointer;border-right:1px solid var(--line);color:var(--ink);transition:background .12s}
+.seg label:last-child{border-right:0}
+.seg label:hover{background:#f3f7f9}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--accent);color:#fff;font-weight:600}
+.seg label:has(input:focus-visible){outline:2px solid var(--accent-d);outline-offset:-3px}
+.chk{display:flex;gap:9px;align-items:center;margin-top:14px;font-size:14px;cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--accent)}
+.go{display:block;width:100%;margin-top:16px;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:600;cursor:pointer;transition:background .15s}
+.go:hover:not(:disabled){background:var(--accent-d)}.go:disabled{background:#b8c7cc;cursor:default}
+.fn{margin:8px 0 0;color:var(--mut);font-size:13px}
+.res-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 18px;padding:18px 22px 14px;border-bottom:1px solid var(--line)}
+.res-h h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.leg{display:flex;gap:16px;color:var(--mut);font-size:13px}
+.leg i{display:inline-block;vertical-align:middle;margin-right:6px}
+.leg .b{width:16px;height:7px;border-radius:4px;background:var(--rare)}
+.leg .t{width:2px;height:13px;background:var(--ink);opacity:.75}
+.res-b{padding:18px 22px 22px}
+.note{margin:0 0 12px;padding:10px 14px;border-left:3px solid var(--accent);background:var(--soft);border-radius:0 9px 9px 0;font-size:14px}
+.note.cmp{border-color:var(--ok);background:#eef6ea}.note.qual{border-color:var(--amber);background:#fff7e6}
+.empty{color:var(--mut);padding:56px 0;text-align:center}
+.grp{margin:18px 0 6px;font-size:13px;font-weight:600;color:var(--mut);display:flex;align-items:center;gap:10px}
+.grp:first-child{margin-top:4px}.grp.r{color:var(--rare)}
+.grp::after{content:"";flex:1;height:1px;background:var(--line)}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 46px;gap:12px;align-items:center;padding:7px 10px;border-radius:9px;cursor:pointer;transition:background .12s}
+.row:hover{background:#f4f7f9}.row.sel{background:var(--soft)}
+.bar{position:relative;height:8px;background:#e6ecf0;border-radius:4px}
+.bar i{display:block;height:100%;background:var(--find);border-radius:4px}
+.row.rare .bar i{background:var(--rare)}
+.tick{position:absolute;top:-4px;width:2px;height:16px;background:var(--ink);opacity:.7;border-radius:1px}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;font-size:14px}
+.lab{display:inline-block;margin-left:7px;padding:0 6px;font-size:11px;font-weight:600;line-height:18px;color:#2f5f20;background:#dcefd3;border-radius:5px;vertical-align:1px}
+.find{margin-top:28px}
+.find .head{padding:20px 24px 4px}
+.find .head h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
+.find .body{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr);gap:32px;align-items:center;padding:12px 24px 24px}
+@media(max-width:900px){.find .body{grid-template-columns:1fr}}
+.find img{width:100%;height:auto;display:block}
+.find h3{margin:0 0 12px;font-size:20px;line-height:1.3;font-weight:600;letter-spacing:-.012em}
+.find ul{margin:0 0 14px;padding-left:19px}.find li{margin-bottom:7px}
+.find .fine{margin:0;color:var(--mut);font-size:13px}
+footer{padding:26px 0 34px;color:#7b8a98;font-size:13px;text-align:center}
+</style></head><body>
+<header><div class="wrap">
+ <div class="mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></div>
+ <div><h1>Multimodal Fusion for Thoracic Disease Analysis</h1><p>Chest X-ray findings on NIH ChestX-ray14</p></div>
+</div></header>
+<main class="wrap">
+<section class="panel" aria-label="Image">
+ <div class="viewer">
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a chest X-ray">
+   <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8fd0d8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 9l5-5 5 5M5 19h14"/></svg></div>
+   <strong>Drop a chest X-ray here</strong><span>or click to choose a PNG or JPEG</span></div>
+  <img id="view" alt="Chest X-ray with heatmap" hidden>
+  <button class="hm" id="hm" hidden type="button" aria-pressed="true">Heatmap <span class="sw"></span></button>
+  <button class="chg" id="chg" hidden type="button">Change image</button>
+ </div>
+ <p class="cap" id="cap">Select an image to begin.</p>
+ <div class="key" id="key" hidden><span>Little influence</span><span class="grad"></span><span>Strong influence</span></div>
+ <input type="file" id="file" accept="image/png,image/jpeg" hidden>
+ <div class="err" id="err">{% if load_error %}{{load_error}}{% endif %}</div>
+ <div class="sec" id="galbox" hidden>
+  <h3>NIH test images</h3>
+  <p class="d">Random images from the NIH test set. Select one to compare the model with its NIH label.</p>
+  <div class="gal" id="gal"></div>
+ </div>
+ <div class="sec">
+  <h3>Image quality</h3>
+  <p class="d">Simulate a poor-quality image, with optional restoration.</p>
+  <div class="seg" id="seg">
+   <label><input type="radio" name="sev" value="0" checked>Original</label>
+   <label><input type="radio" name="sev" value="0.33">Mild</label>
+   <label><input type="radio" name="sev" value="0.66">Moderate</label>
+   <label><input type="radio" name="sev" value="1">Full</label>
+  </div>
+  <label class="chk"><input type="checkbox" id="rest"> Apply restoration afterwards</label>
+  <button class="go" id="go" disabled>Analyse</button>
+  <p class="fn" id="fn"></p>
+ </div>
+</section>
+<section class="panel" aria-label="Findings">
+ <div class="res-h"><h2>Findings</h2>
+  <div class="leg"><span><i class="b"></i>Rare disease</span><span><i class="t"></i>Score on original image</span></div></div>
+ <div class="res-b">
+  <div id="cmp" class="note cmp" hidden></div>
+  <div id="qual" class="note qual" hidden></div>
+  <div id="sum" class="note" hidden></div>
+  <div id="list" class="empty">Upload or select an image to see findings.</div>
+ </div>
+</section>
+</main>
+<div class="wrap"><section class="panel find">
+ <div class="head"><h2>Research findings</h2></div>
+ <div class="body">
+  <div><img src="/static/fig_effects.png" alt="Change in AUC for each change we studied"></div>
+  <div>
+   <h3>Sampling and degraded-image training changed results the most. Metadata did not.</h3>
+   <ul><li>Weighted sampling raised rare-disease AUC by 0.10.</li><li>Training on degraded images raised AUC on degraded test images by 0.16, and cost 0.02 on clean ones.</li><li>Neither metadata fusion design moved mean AUC outside its interval.</li></ul>
+   <p class="fine">Error bars show 95% intervals where available. Sampler and INT8 results are single runs.</p>
+  </div>
+ </div>
+</section></div>
+<footer>Research prototype. Not for clinical use.</footer>
+<script>
+const $=id=>document.getElementById(id);let file=null,data=null,sel=null,pv=null,cur=null,heat=true;
+const drop=$('drop'),inp=$('file');
+const sev=()=>document.querySelector('input[name=sev]:checked').value;
+function choose(){inp.click()}
+drop.onclick=choose;drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}};$('chg').onclick=choose;$('hm').onclick=()=>{heat=!heat;$('hm').setAttribute('aria-pressed',heat);if(data)showView()};
+inp.onchange=()=>pick(inp.files[0]);
+fetch('/static/samples/samples.json').then(r=>r.ok?r.json():[]).then(list=>{if(!list.length)return;$('galbox').hidden=false;$('gal').innerHTML=list.map(m=>`<button type="button" data-f="${m.file}" title="NIH label: ${m.labels.join(', ').replace(/_/g,' ')}"><img src="/static/samples/${m.file}" alt="NIH test image ${m.file}"></button>`).join('');document.querySelectorAll('#gal button').forEach((b,i)=>b.onclick=async()=>{const r=await fetch('/static/samples/'+list[i].file);const bl=await r.blob();pick(new File([bl],list[i].file,{type:'image/png'}),list[i]);run()})}).catch(()=>{});
+['dragover','dragenter'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',ev=>pick(ev.dataTransfer.files[0]));
+function pick(f,meta){if(!f)return;cur=meta||null;document.querySelectorAll('#gal button').forEach(b=>b.classList.toggle('on',!!cur&&b.dataset.f===cur.file));file=f;sel=null;data=null;$('fn').textContent=f.name;$('go').disabled=false;$('err').textContent='';
+ if(pv)URL.revokeObjectURL(pv);pv=URL.createObjectURL(f);const v=$('view');v.src=pv;v.hidden=false;drop.hidden=true;$('chg').hidden=false;$('hm').hidden=true;$('key').hidden=true;$('cap').textContent='Image loaded. Press Analyse.';
+ $('list').className='empty';$('list').textContent='Press Analyse to see findings.';['sum','cmp','qual'].forEach(k=>$(k).hidden=true);}
+$('go').onclick=run;document.querySelectorAll('input[name=sev]').forEach(e=>e.onchange=()=>{if(file)run()});$('rest').onchange=()=>{if(file)run()};
+async function run(){const fd=new FormData();fd.append('image',file);fd.append('severity',sev());fd.append('restore',$('rest').checked?'1':'0');$('go').disabled=true;$('go').textContent='Analysing…';$('err').textContent='';
+ try{const r=await fetch('/predict',{method:'POST',body:fd});const j=await r.json();if(!r.ok)throw new Error(j.error||'Analysis failed. Try another image.');data=j;
+  data.rows.forEach((x,i)=>x.i=i);const top=[...data.rows].sort((a,b)=>b.p-a.p)[0];if(sel===null)sel=top.i;render();}
+ catch(e){$('err').textContent=e.message}$('go').disabled=false;$('go').textContent='Analyse';}
+function labs(){return cur?cur.labels.map(x=>x.replace(/_/g,' ')):[]}
+function rowHtml(r){return `<div class="row ${r.rare?'rare':''} ${r.i===sel?'sel':''}" data-i="${r.i}" tabindex="0"><span>${r.disease}${labs().includes(r.disease)?'<span class="lab">NIH label</span>':''}</span><span class="bar"><i style="width:${(r.p*100).toFixed(1)}%"></i><b class="tick" style="left:${(r.clean*100).toFixed(1)}%"></b></span><span class="num">${r.p.toFixed(2)}</span></div>`}
+function render(){const rows=[...data.rows].sort((a,b)=>b.p-a.p),rare=rows.filter(r=>r.rare),oth=rows.filter(r=>!r.rare);
+ $('list').className='';$('list').innerHTML='<div class="grp r">Rare diseases</div>'+rare.map(rowHtml).join('')+'<div class="grp">Other findings</div>'+oth.map(rowHtml).join('');
+ document.querySelectorAll('.row').forEach(e=>{const f=()=>{sel=+e.dataset.i;render()};e.onclick=f;e.onkeydown=ev=>{if(ev.key==='Enter')f()}});
+ const tc=[...data.rows].sort((a,b)=>b.clean-a.clean)[0],tp=rows[0];const sm=$('sum');
+ if(data.severity>0){sm.hidden=false;sm.textContent=`Top score on the original: ${tc.disease} ${tc.clean.toFixed(2)}. After degradation${data.restored?' and restoration':''}: ${tp.disease} ${tp.p.toFixed(2)}.`}else{sm.hidden=true}
+ const cm=$('cmp');
+ if(cur){const L=labs(),rk=n=>{const i=rows.findIndex(r=>r.disease===n);return i<0?null:[i+1,rows[i].p]};cm.hidden=false;
+  if(L.length===1&&L[0]==='No Finding'){cm.textContent=`NIH label: No Finding. Highest model score: ${rows[0].disease} ${rows[0].p.toFixed(2)}.`}
+  else{cm.textContent=`NIH label: ${L.join(', ')}. `+L.map(n=>{const x=rk(n);return x?`${n} ranked ${x[0]} of 14 (score ${x[1].toFixed(2)})`:n}).join('; ')+`. Highest model score: ${rows[0].disease} ${rows[0].p.toFixed(2)}.`}}else{cm.hidden=true}
+ const ql=$('qual'),qa=data.quality;
+ if(qa&&qa.contrast_ratio!==null&&data.severity>0&&qa.contrast_ratio<0.90){ql.hidden=false;ql.textContent=`Image quality: contrast is ${(qa.contrast_ratio*100).toFixed(0)}% of the original. Scores are less reliable on low-quality images.`}else{ql.hidden=true}
+ showView();}
+function showView(){const v=$('view');v.hidden=false;v.src='data:image/png;base64,'+(heat?data.rows[sel].cam:data.plain);$('drop').hidden=true;$('chg').hidden=false;$('hm').hidden=false;$('key').hidden=!heat;
+ $('cap').textContent=heat?('Heatmap for '+data.rows[sel].disease+(data.severity>0?' (degraded image). ':'. ')+'Warmer areas raised the score.'):('Chest X-ray'+(data.severity>0?' (degraded image).':'.'));}
+</script></body></html>

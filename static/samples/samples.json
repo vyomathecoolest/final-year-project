@@ -1,0 +1,119 @@
+[
+ {
+  "file": "00018347_000.png",
+  "labels": [
+   "Hernia"
+  ],
+  "view": "PA",
+  "age": "54",
+  "sex": "F"
+ },
+ {
+  "file": "00029188_001.png",
+  "labels": [
+   "Hernia"
+  ],
+  "view": "PA",
+  "age": "88",
+  "sex": "F"
+ },
+ {
+  "file": "00014197_000.png",
+  "labels": [
+   "Infiltration",
+   "Pneumonia"
+  ],
+  "view": "PA",
+  "age": "57",
+  "sex": "M"
+ },
+ {
+  "file": "00011831_008.png",
+  "labels": [
+   "Emphysema",
+   "Pneumothorax",
+   "Pneumonia"
+  ],
+  "view": "PA",
+  "age": "56",
+  "sex": "F"
+ },
+ {
+  "file": "00007471_005.png",
+  "labels": [
+   "Fibrosis"
+  ],
+  "view": "PA",
+  "age": "59",
+  "sex": "F"
+ },
+ {
+  "file": "00004968_000.png",
+  "labels": [
+   "Fibrosis",
+   "Nodule"
+  ],
+  "view": "PA",
+  "age": "69",
+  "sex": "M"
+ },
+ {
+  "file": "00016429_017.png",
+  "labels": [
+   "Atelectasis",
+   "Effusion",
+   "Emphysema",
+   "Pneumothorax"
+  ],
+  "view": "PA",
+  "age": "47",
+  "sex": "F"
+ },
+ {
+  "file": "00029259_021.png",
+  "labels": [
+   "Emphysema",
+   "Pneumothorax"
+  ],
+  "view": "PA",
+  "age": "35",
+  "sex": "F"
+ },
+ {
+  "file": "00010338_004.png",
+  "labels": [
+   "No Finding"
+  ],
+  "view": "PA",
+  "age": "70",
+  "sex": "M"
+ },
+ {
+  "file": "00012156_001.png",
+  "labels": [
+   "No Finding"
+  ],
+  "view": "PA",
+  "age": "57",
+  "sex": "M"
+ },
+ {
+  "file": "00013472_007.png",
+  "labels": [
+   "Effusion"
+  ],
+  "view": "PA",
+  "age": "74",
+  "sex": "F"
+ },
+ {
+  "file": "00002763_014.png",
+  "labels": [
+   "Effusion",
+   "Infiltration"
+  ],
+  "view": "PA",
+  "age": "52",
+  "sex": "F"
+ }
+]
